@@ -1,0 +1,488 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>AI Co-Host ({{ name }}) - Control Panel</title>
+<style>
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body {
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+    background: #1a1a2e;
+    color: #e0e0e0;
+    min-height: 100vh;
+    padding: 20px;
+  }
+  .container { max-width: 640px; margin: 0 auto; }
+  h1 {
+    text-align: center;
+    font-size: 1.4rem;
+    margin-bottom: 20px;
+    color: #c9d1d9;
+  }
+
+  /* Tabs */
+  .tabs {
+    display: flex;
+    gap: 4px;
+    margin-bottom: 16px;
+  }
+  .tab {
+    flex: 1;
+    padding: 10px;
+    text-align: center;
+    background: #16213e;
+    border: 2px solid transparent;
+    border-radius: 10px 10px 0 0;
+    color: #888;
+    cursor: pointer;
+    font-weight: 600;
+    font-size: 0.9rem;
+    transition: all 0.2s;
+  }
+  .tab:hover { color: #bbb; }
+  .tab.active { color: #4fc3f7; border-color: #4fc3f7; border-bottom-color: #1a1a2e; background: #1a1a2e; }
+  .tab-content { display: none; }
+  .tab-content.active { display: block; }
+
+  /* Status bar */
+  .status-bar {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    background: #16213e;
+    border-radius: 10px;
+    padding: 14px 20px;
+    margin-bottom: 20px;
+    flex-wrap: wrap;
+    gap: 10px;
+  }
+  .status-badge {
+    display: inline-block;
+    padding: 6px 18px;
+    border-radius: 20px;
+    font-weight: 600;
+    font-size: 0.9rem;
+    text-transform: uppercase;
+    letter-spacing: 0.5px;
+  }
+  .status-ready { background: #1b5e20; color: #a5d6a7; }
+  .status-speaking { background: #e65100; color: #ffcc80; }
+  .status-listening { background: #0d47a1; color: #90caf9; }
+  .toggles { display: flex; gap: 12px; }
+  .toggle-btn {
+    padding: 8px 16px;
+    border: 2px solid #333;
+    border-radius: 8px;
+    background: #2a2a4a;
+    color: #aaa;
+    cursor: pointer;
+    font-size: 0.85rem;
+    font-weight: 600;
+    transition: all 0.2s;
+  }
+  .toggle-btn:hover { border-color: #555; }
+  .toggle-btn.active { border-color: #4fc3f7; color: #4fc3f7; background: #1a3a5c; }
+  .toggle-btn.active-ai { border-color: #ce93d8; color: #ce93d8; background: #2a1a3c; }
+  .toggle-btn:disabled { opacity: 0.3; cursor: not-allowed; }
+
+  /* Sections & buttons */
+  .section {
+    background: #16213e;
+    border-radius: 10px;
+    padding: 16px;
+    margin-bottom: 14px;
+  }
+  .section-label {
+    font-size: 0.75rem;
+    text-transform: uppercase;
+    letter-spacing: 1px;
+    color: #666;
+    margin-bottom: 10px;
+  }
+  .action-btn {
+    display: block;
+    width: 100%;
+    padding: 14px 20px;
+    margin-bottom: 8px;
+    border: none;
+    border-radius: 8px;
+    font-size: 0.95rem;
+    font-weight: 500;
+    cursor: pointer;
+    text-align: left;
+    transition: all 0.15s;
+  }
+  .action-btn:last-child { margin-bottom: 0; }
+  .action-btn:disabled { opacity: 0.4; cursor: not-allowed; }
+  .btn-intro { background: #1b5e20; color: #c8e6c9; }
+  .btn-intro:hover:not(:disabled) { background: #2e7d32; }
+  .btn-question { background: #1a3a5c; color: #bbdefb; }
+  .btn-question:hover:not(:disabled) { background: #1e5288; }
+  .btn-next { background: #4527a0; color: #d1c4e9; }
+  .btn-next:hover:not(:disabled) { background: #5e35b1; }
+  .btn-goodbye { background: #b71c1c; color: #ef9a9a; }
+  .btn-goodbye:hover:not(:disabled) { background: #c62828; }
+  .btn-interrupt { background: #ff6f00; color: #fff3e0; text-align: center; font-weight: 700; letter-spacing: 0.5px; }
+  .btn-interrupt:hover:not(:disabled) { background: #ff8f00; }
+  .q-num {
+    display: inline-block;
+    background: rgba(0,0,0,0.3);
+    padding: 2px 8px;
+    border-radius: 4px;
+    font-size: 0.8rem;
+    font-weight: 700;
+    margin-right: 10px;
+  }
+  .event-log {
+    text-align: center;
+    font-size: 0.8rem;
+    color: #666;
+    margin-top: 14px;
+    min-height: 1.2em;
+  }
+
+  /* Health indicators */
+  .health {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+    margin-bottom: 16px;
+  }
+  .health-chip {
+    font-size: 0.75rem;
+    padding: 4px 10px;
+    border-radius: 12px;
+    background: #16213e;
+    color: #666;
+  }
+  .health-chip.ok { color: #81c784; }
+  .health-chip.warn { color: #ffb74d; }
+
+  /* Editor */
+  .editor-group { margin-bottom: 16px; }
+  .editor-group label {
+    display: block;
+    font-size: 0.85rem;
+    font-weight: 600;
+    color: #aaa;
+    margin-bottom: 6px;
+  }
+  .editor-group textarea {
+    width: 100%;
+    min-height: 120px;
+    padding: 12px;
+    border: 2px solid #333;
+    border-radius: 8px;
+    background: #0d1117;
+    color: #e0e0e0;
+    font-family: "SF Mono", "Fira Code", "Consolas", monospace;
+    font-size: 0.85rem;
+    line-height: 1.5;
+    resize: vertical;
+  }
+  .editor-group textarea:focus { border-color: #4fc3f7; outline: none; }
+  .editor-group textarea.script-area { min-height: 300px; }
+  .editor-actions {
+    display: flex;
+    gap: 10px;
+    justify-content: flex-end;
+  }
+  .btn-save {
+    padding: 10px 28px;
+    border: none;
+    border-radius: 8px;
+    background: #1b5e20;
+    color: #c8e6c9;
+    font-weight: 600;
+    font-size: 0.9rem;
+    cursor: pointer;
+    transition: background 0.2s;
+  }
+  .btn-save:hover { background: #2e7d32; }
+  .btn-save:disabled { opacity: 0.4; cursor: not-allowed; }
+  .format-ref {
+    font-size: 0.75rem;
+    color: #555;
+    margin-top: 6px;
+    line-height: 1.6;
+  }
+  .format-ref code {
+    background: #0d1117;
+    padding: 1px 5px;
+    border-radius: 3px;
+    color: #8b949e;
+  }
+
+  /* Toast */
+  .toast {
+    position: fixed;
+    bottom: 30px;
+    left: 50%;
+    transform: translateX(-50%);
+    background: #333;
+    color: #fff;
+    padding: 10px 24px;
+    border-radius: 8px;
+    font-size: 0.9rem;
+    opacity: 0;
+    transition: opacity 0.3s;
+    pointer-events: none;
+    z-index: 100;
+  }
+  .toast.show { opacity: 1; }
+</style>
+</head>
+<body>
+<div class="container">
+  <h1>AI Co-Host (<span id="cohost-name">{{ name }}</span>)</h1>
+
+  <div class="tabs">
+    <div class="tab active" onclick="switchTab('control')">Control Panel</div>
+    <div class="tab" onclick="switchTab('editor')">Content Editor</div>
+  </div>
+
+  <!-- ===== CONTROL PANEL TAB ===== -->
+  <div class="tab-content active" id="tab-control">
+
+    <div class="health" id="health-bar"></div>
+
+    <div class="status-bar">
+      <div>
+        Status: <span id="status-badge" class="status-badge status-ready">READY</span>
+      </div>
+      <div class="toggles">
+        <button class="toggle-btn" id="toggle-mode" onclick="toggleMode()">Scripted</button>
+        <button class="toggle-btn" id="toggle-vosk" onclick="toggleVosk()" disabled>Vosk OFF</button>
+      </div>
+    </div>
+
+    <div class="section">
+      <button class="action-btn btn-interrupt" id="btn-interrupt" onclick="fireInterrupt()" disabled>
+        INTERRUPT
+      </button>
+    </div>
+
+    <div class="section">
+      <div class="section-label">Greeting</div>
+      <button class="action-btn btn-intro" onclick="fireAction('/action/introduce')">
+        Introduce {{ name }}
+      </button>
+    </div>
+
+    <div class="section">
+      <div class="section-label">Questions</div>
+      {% for i in range(questions|length) %}
+      <button class="action-btn btn-question" onclick="fireAction('/action/question/{{ i+1 }}')">
+        <span class="q-num">Q{{ i+1 }}</span>{{ labels[i] }}
+      </button>
+      {% endfor %}
+    </div>
+
+    <div class="section">
+      <div class="section-label">Sequence</div>
+      <button class="action-btn btn-next" id="btn-next" onclick="fireAction('/action/next')">
+        Next Question (Q1)
+      </button>
+    </div>
+
+    <div class="section">
+      <div class="section-label">Closing</div>
+      <button class="action-btn btn-goodbye" onclick="fireAction('/action/goodbye')">
+        Goodbye
+      </button>
+    </div>
+
+    <div class="event-log" id="event-log"></div>
+  </div>
+
+  <!-- ===== CONTENT EDITOR TAB ===== -->
+  <div class="tab-content" id="tab-editor">
+    <div class="section">
+      <div class="editor-group">
+        <label>Topic Context (content/topic.txt)</label>
+        <textarea id="editor-topic" placeholder="Describe the topic being discussed..."></textarea>
+      </div>
+      <div class="editor-group">
+        <label>Script (content/script.txt)</label>
+        <textarea id="editor-script" class="script-area" placeholder="[name] Alex&#10;[voice] en_US-ryan-medium.onnx&#10;[speed] 1.0&#10;..."></textarea>
+        <div class="format-ref">
+          Format: <code>[name]</code> <code>[voice]</code> <code>[speed]</code> <code>[introduction]</code> <code>[question] Label</code> <code>[goodbye]</code>
+        </div>
+      </div>
+      <div class="editor-group">
+        <label>Vosk Triggers (content/triggers.txt)</label>
+        <textarea id="editor-triggers" placeholder="[introduce]&#10;can you introduce yourself&#10;..."></textarea>
+        <div class="format-ref">
+          Sections: <code>[introduce]</code> <code>[next_question]</code> <code>[goodbye]</code> &mdash; use <code>{name}</code> for co-host name
+        </div>
+      </div>
+      <div class="editor-actions">
+        <button class="btn-save" id="btn-save" onclick="saveContent()">Save &amp; Reload</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<div class="toast" id="toast"></div>
+
+<script>
+let currentName = "{{ name }}";
+
+function switchTab(tab) {
+  document.querySelectorAll('.tab').forEach((t, i) => {
+    t.classList.toggle('active', (tab === 'control' && i === 0) || (tab === 'editor' && i === 1));
+  });
+  document.getElementById('tab-control').classList.toggle('active', tab === 'control');
+  document.getElementById('tab-editor').classList.toggle('active', tab === 'editor');
+  if (tab === 'editor') loadContent();
+}
+
+async function loadContent() {
+  try {
+    const resp = await fetch('/api/content');
+    const data = await resp.json();
+    document.getElementById('editor-topic').value = data.topic;
+    document.getElementById('editor-script').value = data.script;
+    document.getElementById('editor-triggers').value = data.triggers;
+  } catch (err) {
+    showToast('Failed to load content');
+  }
+}
+
+async function saveContent() {
+  const btn = document.getElementById('btn-save');
+  btn.disabled = true;
+  btn.textContent = 'Saving...';
+  try {
+    const resp = await fetch('/api/content', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({
+        topic: document.getElementById('editor-topic').value,
+        script: document.getElementById('editor-script').value,
+        triggers: document.getElementById('editor-triggers').value,
+      }),
+    });
+    const data = await resp.json();
+    if (data.ok) {
+      currentName = data.name;
+      document.getElementById('cohost-name').textContent = data.name;
+      showToast('Saved! Co-host reloaded as ' + data.name);
+      setTimeout(() => location.reload(), 800);
+    } else {
+      showToast('Error: ' + (data.error || 'Unknown'));
+    }
+  } catch (err) {
+    showToast('Save failed: ' + err.message);
+  } finally {
+    btn.disabled = false;
+    btn.textContent = 'Save & Reload';
+  }
+}
+
+async function fireAction(endpoint) {
+  try {
+    const resp = await fetch(endpoint, { method: "POST" });
+    const data = await resp.json();
+    if (!data.ok) showToast(currentName + " is currently speaking...");
+    pollStatus();
+  } catch (err) {
+    showToast("Error: " + err.message);
+  }
+}
+
+async function fireInterrupt() {
+  try {
+    await fetch("/action/interrupt", { method: "POST" });
+    showToast("Interrupted");
+    pollStatus();
+  } catch (err) {
+    showToast("Error: " + err.message);
+  }
+}
+
+async function toggleVosk() {
+  try {
+    await fetch("/toggle/vosk", { method: "POST" });
+    pollStatus();
+  } catch (err) {
+    showToast("Error: " + err.message);
+  }
+}
+
+async function toggleMode() {
+  try {
+    await fetch("/toggle/mode", { method: "POST" });
+    pollStatus();
+  } catch (err) {
+    showToast("Error: " + err.message);
+  }
+}
+
+function updateUI(data) {
+  const badge = document.getElementById("status-badge");
+  badge.textContent = data.status.toUpperCase();
+  badge.className = "status-badge status-" + data.status;
+
+  const voskBtn = document.getElementById("toggle-vosk");
+  voskBtn.disabled = !data.vosk_available;
+  if (data.vosk_enabled) {
+    voskBtn.textContent = "Vosk ON";
+    voskBtn.classList.add("active");
+  } else {
+    voskBtn.textContent = "Vosk OFF";
+    voskBtn.classList.remove("active");
+  }
+
+  const modeBtn = document.getElementById("toggle-mode");
+  if (data.mode === "ai") {
+    modeBtn.textContent = "AI Mode";
+    modeBtn.classList.remove("active");
+    modeBtn.classList.add("active-ai");
+  } else {
+    modeBtn.textContent = "Scripted";
+    modeBtn.classList.remove("active-ai", "active");
+  }
+
+  document.getElementById("btn-next").textContent = "Next Question (Q" + data.next_question_num + ")";
+
+  const isSpeaking = data.status === "speaking";
+  document.querySelectorAll(".action-btn:not(.btn-interrupt)").forEach(btn => btn.disabled = isSpeaking);
+  document.getElementById("btn-interrupt").disabled = !isSpeaking;
+
+  if (data.last_event) document.getElementById("event-log").textContent = data.last_event;
+
+  const hb = document.getElementById("health-bar");
+  hb.innerHTML = [
+    chip("Piper TTS", data.piper_available),
+    chip("Audio", data.audio_available),
+    chip("Vosk STT", data.vosk_available),
+    chip("Ollama", data.ollama_available),
+    data.virtual_sink ? chip("Virtual Sink", true) : "",
+  ].join("");
+}
+
+function chip(label, ok) {
+  return `<span class="health-chip ${ok ? 'ok' : 'warn'}">${ok ? '✓' : '✗'} ${label}</span>`;
+}
+
+async function pollStatus() {
+  try {
+    const data = await (await fetch("/status")).json();
+    updateUI(data);
+  } catch (err) {}
+}
+
+function showToast(msg) {
+  const t = document.getElementById("toast");
+  t.textContent = msg;
+  t.classList.add("show");
+  setTimeout(() => t.classList.remove("show"), 2000);
+}
+
+setInterval(pollStatus, 500);
+pollStatus();
+</script>
+</body>
+</html>

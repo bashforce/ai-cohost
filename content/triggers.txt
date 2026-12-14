@@ -1,0 +1,21 @@
+# Vosk speech recognition trigger phrases
+# {name} is replaced with the co-host name from script.txt
+#
+# [introduce]   — triggers the introduction speech
+# [next_question] — triggers the next question in sequence
+# [goodbye]     — triggers the goodbye speech
+
+[introduce]
+can you introduce yourself
+hi {name} can you introduce yourself
+
+[next_question]
+was that clear
+was it clear
+did you understand
+did you understood
+is that clear
+
+[goodbye]
+thank you for your time {name}
+thank you

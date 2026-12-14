@@ -1,0 +1,27 @@
+[name] John
+[voice] en_US-ryan-medium.onnx
+[speed] 1.0
+
+[introduction]
+Hi everyone, I am John Doe. I will be following along and raising technical questions on implementation of ReaR utility for Disaster Recovery in Linux. I am a learner for Linux and its opensource technology. Let's start with what <Presenter> has to say to start the session.
+
+[question] What is ReaR?
+Lets start from basics, what is rare , how it works and How its different from other tools for backup ?
+
+[question] What are configuration files and commands ?
+Okay can you tell me, What are configuration files and commands required to start with backup generation part and how rear will start taking a backup ?
+
+[question] Include or exclude things?
+I have one more question, Can I include or exclude few things like devices or filesystem or data only ?
+
+[question] How to verify backup ?
+Let's say, I have taken a backup already, how do I verify if the backup is good and will recover my data when the time comes ?
+
+[question] How recovery works ?
+Okay, I have a backup ready for recovery, how do I proceed for recovery process and how does Rare recovers it ?
+
+[question] How to troubleshoot ?
+What if I face any issue , how should I read the logs and trace issue ?
+
+[goodbye]
+That was a great session, Thank you for listening to all my questions and I think I am now more confident in using this tool for backup and restore. Thank you everyone for listening to me so patiently. It was nice to interact with you and keep learning !
