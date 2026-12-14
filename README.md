@@ -117,7 +117,7 @@ You control everything from a browser dashboard or let voice recognition handle 
 ### 1. Clone the repository
 
 ```bash
-git clone https://github.com/ai-cohost/ai-cohost
+git clone https://github.com/bashforce/ai-cohost
 cd ai-cohost
 ```
 
